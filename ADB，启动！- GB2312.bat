@@ -122,15 +122,17 @@ adb shell pm list packages | findstr /i "web1n.stopapp" > nul
 if %errorlevel% == 0 (
   echo 已安装 小黑屋，执行激活命令...
   adb shell sh %Act_Stopapp% > nul
-  if %errorlevel% == 0 (
+  :: 括号块内使用延迟扩展读取上一条命令的真实退出码，并在读取输入前清空临时变量避免空回车保留旧值
+  if !errorlevel! == 0 (
     echo 小黑屋 激活成功
     echo 鉴于小黑屋执行激活命令后无论是否成功都会显示完整日志，此处已隐藏回显
   ) else (
     echo 小黑屋 激活失败，重试并输出日志...
     adb shell sh %Act_Stopapp%
     echo [注意] 小黑屋可能无法正常激活
-    set /p IGNORE_ERROR="[提示] 请按回车键继续执行，或输入 0 打开常规自动修复功能："
-    if "%IGNORE_ERROR%" == "0" (
+    set "USER_CHOICE="
+    set /p USER_CHOICE="[提示] 请按回车键继续执行，或输入 0 打开常规自动修复功能："
+    if "!USER_CHOICE!" == "0" (
       goto :fix-app
     )
   )
@@ -142,15 +144,16 @@ adb shell pm list packages | findstr /i "com.web1n.permissiondog" > nul
 if %errorlevel% == 0 (
   echo 已安装 权限狗，执行激活命令...
   adb shell sh %Act_PermissionDog% > nul
-  if %errorlevel% == 0 (
+  if !errorlevel! == 0 (
     echo 权限狗 激活成功
     echo 鉴于权限狗执行激活命令后无论是否成功都会显示完整日志，此处已隐藏回显
   ) else (
     echo 权限狗 激活失败，重试并输出日志...
     adb shell sh %Act_PermissionDog%
     echo [注意] 权限狗可能无法正常激活
-    set /p IGNORE_ERROR="[提示] 请按回车键继续执行，或输入 0 打开常规自动修复功能："
-    if "%IGNORE_ERROR%" == "0" (
+    set "USER_CHOICE="
+    set /p USER_CHOICE="[提示] 请按回车键继续执行，或输入 0 打开常规自动修复功能："
+    if "!USER_CHOICE!" == "0" (
       goto :fix-app
     )
   )
