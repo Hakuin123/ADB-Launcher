@@ -9,7 +9,9 @@ setlocal EnableDelayedExpansion
 :: 初始化忽略错误变量
 set IGNORE_ERROR=0
 :: 初始化应用激活脚本路径
-set Act_Shizuku="/storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh"
+:: 新版 Shizuku 改用原生库目录中的 libshizuku.so，需连接设备后动态获取
+set "Act_Shizuku="
+set Act_Shizuku_Legacy="/storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh"
 set Act_Scene="/sdcard/Android/data/com.omarea.vtools/up.sh"
 set Act_Scene_2="/data/user/0/com.omarea.vtools/files/up.sh"
 set Act_IceBox="/sdcard/Android/data/com.catchingnow.icebox/files/start.sh"
@@ -61,7 +63,13 @@ echo.
 :force
 if %IGNORE_ERROR% == 1 (
   echo [强制执行] 已选择强制执行模式，直接执行所有启动及激活命令...
-  adb shell sh %Act_Shizuku% %Act_Scene% %Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%
+  call :find-shizuku
+  if defined Act_Shizuku (
+    adb shell "!Act_Shizuku!"
+    adb shell sh %Act_Scene% %Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%
+  ) else (
+    adb shell sh %Act_Shizuku_Legacy% %Act_Scene% %Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%
+  )
   goto :end
 )
 
@@ -71,7 +79,12 @@ if %IGNORE_ERROR% == 1 (
 adb shell pm list packages | findstr /i "moe.shizuku.privileged.api" > nul
 if %errorlevel% == 0 (
   echo 已安装 Shizuku，执行启动命令...
-  adb shell sh %Act_Shizuku% || goto :fix-app
+  call :find-shizuku
+  if defined Act_Shizuku (
+    adb shell "!Act_Shizuku!" || goto :fix-app
+  ) else (
+    adb shell sh %Act_Shizuku_Legacy% || goto :fix-app
+  )
 ) else echo 未安装 Shizuku，跳过启动
 echo.
 
@@ -202,11 +215,25 @@ echo.
 echo [提示] 若运行时提示“adb server version (xxx) doesn't match this client (xxx); killing...”，请关闭计算机上正在运行的“手机助手”类软件，如“360手机助手”“鲁大师手机助手”等
 goto :restart
 
+:find-shizuku
+:: 新版 Shizuku 不再生成 start.sh，而是直接执行原生库目录中的 libshizuku.so（路径含随机安装哈希）
+set "Act_Shizuku="
+for /f "delims=" %%i in ('adb shell "for p in `pm path moe.shizuku.privileged.api 2>/dev/null`; do d=${p#package:}; d=${d%%/*}/lib; m=`uname -m`; if [ x$m = xx86_64 ]; then [ -x $d/x86_64/libshizuku.so ] && echo $d/x86_64/libshizuku.so && exit 0; fi; if [ x$m = xaarch64 ]; then [ -x $d/arm64/libshizuku.so ] && echo $d/arm64/libshizuku.so && exit 0; fi; for f in $d/*/libshizuku.so; do [ -x $f ] && echo $f && exit 0; done; done" 2^>nul') do (
+  set "Tmp_Shizuku=%%i"
+  if "!Tmp_Shizuku:~0,1!" == "/" set "Act_Shizuku=!Tmp_Shizuku!"
+)
+goto :eof
+
 :fix-app
 echo == 执行遇到错误（应用），尝试修复 ==
 echo 检查应用激活脚本是否存在...
 set "NOT_FOUND="
-adb shell ls "%Act_Shizuku%" > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
+call :find-shizuku
+if defined Act_Shizuku (
+  adb shell ls "!Act_Shizuku!" > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
+) else (
+  adb shell ls "%Act_Shizuku_Legacy%" > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
+)
 adb shell ls "%Act_Scene%" > nul || adb shell ls "%Act_Scene%" > nul || set "NOT_FOUND=!NOT_FOUND! Scene"
 adb shell ls "%Act_IceBox%" > nul || set "NOT_FOUND=!NOT_FOUND! 冰箱"
 adb shell ls "%Act_Brevent%" > nul || set "NOT_FOUND=!NOT_FOUND! 黑阈"
