@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 > nul
 :: 如果出现乱码请尝试使用 GB2312 版本
-title ADB，启动！  v1.6  by 白隐Hakuin
+title ADB，启动！  v1.7  by 白隐Hakuin
 
 :setVar
 :: 开启“延迟环境变量扩展”

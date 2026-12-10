@@ -4,6 +4,14 @@
 > 为保证兼容性，UTF-8 版本仅在正式发布时同步 GB2312 版本更改
 > 从`v1.6`开始遵守[约定式提交](https://www.conventionalcommits.org/zh-hans/)
 
+## v1.7
+- fix: 更新 Shizuku 脚本路径处理逻辑，支持动态获取 libshizuku.so
+- fix: 更新“小黑屋”与“权限狗”分支的错误处理逻辑，使用延迟扩展读取真实退出码
+- fix: 修复“强制执行模式”未正确生效的问题
+- fix: 修复 :fix-app 漏检与引号叠加和 :restart 菜单空回车无法退出“强制执行模式”的问题
+- feat: 使用纯整数的 API Level 比较当前系统版本
+- chore: 更新 .gitattributes 文件，确保 Windows 批处理文件使用 CRLF 结尾
+
 ## v1.6
 - feat: 强制结束占用端口的进程前需要手动确认
 - feat: “自动修复完成”新增选项
