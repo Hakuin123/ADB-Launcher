@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Windows 批处理文件在 chcp 65001 下必须使用 CRLF，避免 cmd.exe 读取字节偏移错位
+*.bat text eol=crlf
