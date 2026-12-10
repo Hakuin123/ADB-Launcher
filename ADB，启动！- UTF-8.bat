@@ -238,13 +238,13 @@ call :find-shizuku
 if defined Act_Shizuku (
   adb shell ls "!Act_Shizuku!" > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
 ) else (
-  adb shell ls "%Act_Shizuku_Legacy%" > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
+  adb shell ls %Act_Shizuku_Legacy% > nul || set "NOT_FOUND=!NOT_FOUND! Shizuku"
 )
-adb shell ls "%Act_Scene%" > nul || adb shell ls "%Act_Scene%" > nul || set "NOT_FOUND=!NOT_FOUND! Scene"
-adb shell ls "%Act_IceBox%" > nul || set "NOT_FOUND=!NOT_FOUND! 冰箱"
-adb shell ls "%Act_Brevent%" > nul || set "NOT_FOUND=!NOT_FOUND! 黑阈"
-adb shell ls "%Act_Stopapp%" > nul || set "NOT_FOUND=!NOT_FOUND! 小黑屋"
-adb shell ls "%Act_PermissionDog%" > nul || set "NOT_FOUND=!NOT_FOUND! 权限狗"
+adb shell ls %Act_Scene% > nul || adb shell ls %Act_Scene_2% > nul || set "NOT_FOUND=!NOT_FOUND! Scene"
+adb shell ls %Act_IceBox% > nul || set "NOT_FOUND=!NOT_FOUND! 冰箱"
+adb shell ls %Act_Brevent% > nul || set "NOT_FOUND=!NOT_FOUND! 黑阈"
+adb shell ls %Act_Stopapp% > nul || set "NOT_FOUND=!NOT_FOUND! 小黑屋"
+adb shell ls %Act_PermissionDog% > nul || set "NOT_FOUND=!NOT_FOUND! 权限狗"
 if not "%NOT_FOUND%" == "" (
   echo [注意] 下列应用未找到激活脚本：%NOT_FOUND% （若未安装请忽略）
   echo [注意] 请尝试在设备上启动一次上述应用，并将运行模式设置为 ADB 模式
@@ -259,9 +259,16 @@ echo 回车键 - 重新执行
 echo 输入 1 - 重新执行且忽略错误（强制执行模式）
 echo 输入 2 - 尝试修复 ADB 错误
 echo 输入 3 - 尝试修复应用错误
-set /p IGNORE_ERROR="[提示] 请选择："
-if "%IGNORE_ERROR%" == "1" cls & goto :start
-if "%IGNORE_ERROR%" == "2" goto :fix-adb
-if "%IGNORE_ERROR%" == "3" goto :fix-app
+:: 使用独立变量并预先清空，防止空回车保留之前的 IGNORE_ERROR=1 而无法退出强制模式
+set "USER_CHOICE="
+set /p USER_CHOICE="[提示] 请选择："
+if "%USER_CHOICE%" == "1" (
+  set IGNORE_ERROR=1
+  cls
+  goto :start
+)
+if "%USER_CHOICE%" == "2" goto :fix-adb
+if "%USER_CHOICE%" == "3" goto :fix-app
+set IGNORE_ERROR=0
 cls
 goto :start
