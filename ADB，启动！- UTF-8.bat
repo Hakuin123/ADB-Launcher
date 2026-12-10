@@ -66,9 +66,12 @@ if %IGNORE_ERROR% == 1 (
   call :find-shizuku
   if defined Act_Shizuku (
     adb shell "!Act_Shizuku!"
-    adb shell sh %Act_Scene% %Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%
   ) else (
-    adb shell sh %Act_Shizuku_Legacy% %Act_Scene% %Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%
+    adb shell sh %Act_Shizuku_Legacy%
+  )
+  adb shell sh %Act_Scene% || adb shell sh %Act_Scene_2%
+  for %%s in (%Act_IceBox% %Act_Brevent% %Act_Stopapp% %Act_PermissionDog%) do (
+    adb shell sh %%s
   )
   goto :end
 )
