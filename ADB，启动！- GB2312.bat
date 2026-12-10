@@ -176,10 +176,15 @@ echo.
 echo 如需要激活 Dhizuku 等需要设备所有者权限的应用，请尝试使用“秋之盒”
 echo.
 
-for /f "usebackq" %%a in (`adb shell getprop ro.build.version.release`) do (
-  if %%a GEQ 11 (
-    echo 从 Android 11 开始，您可通过无线调试直接启动 Shizuku 而无需连接计算机
-    echo 您当前设备的 Android 系统版本号为 %%a，可在 Shizuku “通过无线调试启动”中了解详情
+:: 使用纯整数的 API Level（30 对应 Android 11）进行比较
+set "ANDROID_SDK="
+for /f "usebackq" %%s in (`adb shell getprop ro.build.version.sdk 2^>nul`) do set "ANDROID_SDK=%%s"
+if defined ANDROID_SDK (
+  echo !ANDROID_SDK!| findstr /r "^[0-9][0-9]*$" > nul && if !ANDROID_SDK! GEQ 30 (
+    for /f "usebackq" %%a in (`adb shell getprop ro.build.version.release 2^>nul`) do (
+      echo 从 Android 11 开始，您可通过无线调试直接启动 Shizuku 而无需连接计算机
+      echo 您当前设备的 Android 系统版本号为 %%a，可在 Shizuku “通过无线调试启动”中了解详情
+    )
   )
 )
 
